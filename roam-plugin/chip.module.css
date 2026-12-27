@@ -11,9 +11,32 @@
 .chip {
 	color: var(--semantic-color-text-secondary);
 	font: var(--semantic-typography-ui-tertiary);
-	border: 1px solid var(--semantic-color-border-secondary);
-	border-radius: 24px;
-	padding: 3px 10px;
+	display: inline-flex;
+	align-items: center;
+	min-width: 0;
+	white-space: nowrap;
+}
+.chip span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.chip svg {
+	display: none;
+}
+@container (width < 32rem) {
+	.chip {
+		justify-content: center;
+		min-width: 44px;
+		min-height: 44px;
+	}
+	.chip span {
+		display: none;
+	}
+	.chip svg {
+		display: block;
+		width: 18px;
+		height: 18px;
+	}
 }
 .chip:hover,
 .panel button:hover,

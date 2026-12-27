@@ -1,5 +1,5 @@
 import { isChordError } from "@earendil-works/pi-roam/v1";
-import { ErrorLine, type Held, PickerShell, useAction } from "@earendil-works/pi-roam/v1/web";
+import { ErrorLine, type Held, PickerShell, SettingsIcon, useAction } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import s from "./chip.module.css";
 import { type Command, modes, type Panel, type Status } from "./contract.ts";
@@ -67,9 +67,17 @@ function Picker({ data, busy, change }: { data: Status; busy: boolean; change: (
 			title="Ponytail"
 			data={{ "data-ponytail": "" }}
 			trigger={
-				<button type="button" className={s.chip}>
-					Ponytail: {label(data.mode)}
-					{available ? " · Update available" : ""}
+				<button
+					type="button"
+					className={s.chip}
+					title={`Ponytail: ${label(data.mode)}`}
+					aria-label={`Ponytail: ${label(data.mode)}${available ? " · Update available" : ""}`}
+				>
+					<SettingsIcon />
+					<span>
+						Ponytail: {label(data.mode)}
+						{available ? " · Update available" : ""}
+					</span>
 				</button>
 			}
 		>

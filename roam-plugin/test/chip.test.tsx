@@ -29,8 +29,13 @@ for (const viewport of [DESKTOP, PHONE, { width: 844, height: 390, phone: true }
 			show(page.team);
 			await page.loaded();
 			const open = async (level: string) =>
-				page.user.click(await page.screen.findByText(`Ponytail: ${level}`, { exact: false }));
-			await page.screen.findByText(/Full · Update available/);
+				page.user.click(await page.screen.findByRole("button", { name: new RegExp(`^Ponytail: ${level}`) }));
+			await waitFor(() => assert.match(document.body.textContent ?? "", /Full · Update available/), {
+				timeout: 4000,
+			});
+			const chip = document.querySelector("[data-composer-field] button[aria-label^=Ponytail]");
+			assert.ok(chip);
+			assert.equal(chip.querySelector("svg")?.getBoundingClientRect().width !== 0, viewport.width < 512);
 			await open("Full");
 			await page.screen.findByText("ponytail-review");
 			const choose = async (name: string) => {

@@ -4,7 +4,7 @@ import { type ComposerButtonProps, composerPart } from "@earendil-works/pi-roam/
 import { Panel, pony } from "./contract.ts";
 import { Live } from "./live.tsx";
 export default defineFacet((_host, self) => {
-	composerPart(self, { slot: "below", part: pony.id("chip"), component: Chip });
+	composerPart(self, { slot: "controls", part: pony.id("chip"), component: Chip });
 });
 const fields = [] as const;
 function Chip({ where: { session } }: ComposerButtonProps) {
