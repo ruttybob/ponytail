@@ -1,6 +1,5 @@
 .chip,
-.panel button,
-.panel select {
+.panel button {
 	background: transparent;
 	color: inherit;
 	border: 0;
@@ -18,8 +17,7 @@
 }
 .chip:hover,
 .panel button:hover,
-.panel button[aria-pressed="true"],
-.panel select {
+.panel button[aria-pressed="true"] {
 	background: var(--semantic-color-background-fill-ghost-neutral-hover);
 	color: var(--semantic-color-text-primary);
 }
@@ -53,24 +51,32 @@
 	align-items: center;
 	margin-top: 8px;
 }
-.grid {
+.defaults {
+	border: 0;
+	padding: 0;
+	margin: 12px 0 0;
 	display: grid;
-	grid-template-columns: 1fr 48px 66px;
-	align-items: center;
-	row-gap: 8px;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 3px;
+}
+.defaults legend {
+	padding: 0 0 5px;
+	color: var(--semantic-color-text-primary);
+	font-weight: 550;
+}
+.defaults button[aria-pressed="true"] {
+	box-shadow: inset 0 0 0 1px currentColor;
+}
+.skills {
 	margin: 10px 0;
 	padding: 12px 0;
 	border-block: 1px solid var(--semantic-color-border-secondary);
 }
-.grid > div {
-	display: contents;
-}
-.grid input,
-.grid > span {
-	justify-self: center;
+.skills label,
+.skills input {
 	cursor: pointer;
 }
-.grid input {
+.skills input {
 	width: 16px;
 	height: 16px;
 }

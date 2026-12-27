@@ -27,7 +27,7 @@ test("a slash template works without a skill and unrelated files survive", (t) =
 	const s = fixture(t);
 	const name = "ponytail-review";
 	const path = join(s.config, "prompts", `${name}.md`);
-	s.link(name, "template", true);
+	assert.equal(s.publishTemplates(), "");
 	assert.match(readFileSync(path, "utf8"), /Review a change[\s\S]*\$ARGUMENTS/i);
 	assert.equal(s.link(name, "skill"), false);
 	s.link(name, "skill", true);
@@ -35,7 +35,7 @@ test("a slash template works without a skill and unrelated files survive", (t) =
 	s.link(name, "template", false);
 	assert.ok(s.link(name, "skill"));
 	writeFileSync(path, "mine");
-	for (const on of [true, false]) assert.throws(() => s.link(name, "template", on));
+	assert.match(s.publishTemplates(), /ponytail-review/);
 	assert.equal(readFileSync(path, "utf8"), "mine");
 	assert.throws(() => s.link("../other", "skill", true));
 });

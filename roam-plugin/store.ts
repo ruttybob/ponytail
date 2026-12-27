@@ -78,6 +78,17 @@ export class Store {
 			.join("\n");
 		return `PONYTAIL MODE ACTIVE — level: ${mode}\n\n${body}`;
 	}
+	publishTemplates() {
+		const conflicts: string[] = [];
+		for (const name of this.names()) {
+			try {
+				this.link(name, "template", true);
+			} catch {
+				conflicts.push(name);
+			}
+		}
+		return conflicts.length ? `Could not publish: ${conflicts.join(", ")}` : "";
+	}
 	link(name: string, kind: "skill" | "template", on?: boolean) {
 		if (!this.names().includes(name)) throw Error("Unknown Ponytail entry");
 		const skill = kind === "skill";

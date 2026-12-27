@@ -8,6 +8,7 @@ import { checkUpdates, update } from "./updates.ts";
 export default defineFacet((host) => {
 	const root = resolve(pluginFile("plugin.json"), "../..");
 	const store = new Store(root);
+	let templateProblem = store.publishTemplates();
 	let updates = "Checking…",
 		checked = 0,
 		busy = false;
@@ -16,8 +17,7 @@ export default defineFacet((host) => {
 		busy = true;
 		try {
 			updates = install ? await update(root) : await checkUpdates(root);
-			if (install)
-				for (const name of store.names()) if (store.link(name, "template")) store.link(name, "template", true);
+			if (install) templateProblem = store.publishTemplates();
 		} catch (e) {
 			updates = !install
 				? "Check failed. Verify gh authentication and both GitHub remotes."
@@ -43,7 +43,6 @@ export default defineFacet((host) => {
 							store.mode(undefined, cmd.value);
 							break;
 						case "skill":
-						case "template":
 							store.link(cmd.name, cmd.kind, cmd.on);
 							break;
 						case "check":
@@ -61,10 +60,8 @@ export default defineFacet((host) => {
 					mode: store.mode(session),
 					initial: store.mode(),
 					updates,
-					problem,
-					entries: store
-						.names()
-						.map((name) => ({ name, skill: store.link(name, "skill"), template: store.link(name, "template") })),
+					problem: problem || templateProblem,
+					entries: store.names().map((name) => ({ name, skill: store.link(name, "skill") })),
 				};
 			},
 		}),

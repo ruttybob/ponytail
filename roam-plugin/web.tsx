@@ -82,38 +82,34 @@ function Picker({ data, busy, change }: { data: Status; busy: boolean; change: (
 							{descriptions[value]}
 						</button>
 					))}
-					<label>
-						New sessions
-						<select
-							value={data.initial}
-							disabled={busy}
-							onChange={(e) => change({ kind: "default", value: e.target.value as Status["mode"] })}
-						>
-							{modes.map((v) => (
-								<option key={v} value={v}>
-									{label(v)}
-								</option>
-							))}
-						</select>
-					</label>
-					<div className={s.grid}>
-						<strong>On this device</strong>
-						<span>Skill</span>
-						<span>Template</span>
+					<fieldset className={s.defaults}>
+						<legend>New sessions</legend>
+						{modes.map((value) => (
+							<button
+								type="button"
+								key={value}
+								aria-label={`New sessions: ${label(value)}`}
+								aria-pressed={data.initial === value}
+								disabled={busy}
+								onClick={() => change({ kind: "default", value })}
+							>
+								{label(value)}
+							</button>
+						))}
+					</fieldset>
+					<div className={s.skills}>
+						<strong>Skills on this device</strong>
 						{data.entries.map((row) => (
-							<div key={row.name}>
+							<label key={row.name}>
 								<span>{row.name}</span>
-								{(["skill", "template"] as const).map((kind) => (
-									<input
-										type="checkbox"
-										key={kind}
-										aria-label={`${row.name} ${kind}`}
-										checked={row[kind]}
-										disabled={busy}
-										onChange={(e) => change({ kind, name: row.name, on: e.target.checked })}
-									/>
-								))}
-							</div>
+								<input
+									type="checkbox"
+									aria-label={`${row.name} skill`}
+									checked={row.skill}
+									disabled={busy}
+									onChange={(e) => change({ kind: "skill", name: row.name, on: e.target.checked })}
+								/>
+							</label>
 						))}
 					</div>
 					<output>{data.problem || data.updates}</output>
