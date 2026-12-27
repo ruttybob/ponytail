@@ -61,6 +61,11 @@ const descriptions = {
 const label = (v: string) => v.charAt(0).toUpperCase() + v.slice(1);
 function Picker({ data, busy, change }: { data: Status; busy: boolean; change: (cmd: Command) => void }) {
 	const [confirming, confirm] = useState(false);
+	// The panel takes the focus on open: the row under it stays the chosen one, not the first button's focus ring.
+	const panelRef = useRef<HTMLDivElement>(null);
+	useEffect(() => {
+		panelRef.current?.focus({ preventScroll: true });
+	}, []);
 	const available = data.updates.startsWith("Update available");
 	return (
 		<PickerShell
@@ -82,7 +87,7 @@ function Picker({ data, busy, change }: { data: Status; busy: boolean; change: (
 			}
 		>
 			{(close) => (
-				<div className={s.panel}>
+				<div className={s.panel} ref={panelRef} tabIndex={-1}>
 					<strong>This session</strong>
 					{modes.map((value) => (
 						<button

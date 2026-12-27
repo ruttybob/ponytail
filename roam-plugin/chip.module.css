@@ -76,6 +76,10 @@
 .panel button.ultra b {
 	color: var(--mode);
 }
+.panel:focus {
+	outline: none;
+}
+
 .panel {
 	padding: 10px;
 	width: 100%;
