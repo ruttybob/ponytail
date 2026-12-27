@@ -46,9 +46,11 @@
 }
 .panel {
 	padding: 10px;
-	width: min(338px, 86vw);
-	max-height: 68dvh;
-	overflow: auto;
+	width: 100%;
+	max-height: min(32rem, 80vh);
+	overflow: hidden auto;
+	scrollbar-width: thin;
+	scrollbar-color: var(--semantic-color-border-primary) transparent;
 	color: var(--semantic-color-text-secondary);
 	font: var(--semantic-typography-ui-tertiary);
 	overflow-wrap: anywhere;
