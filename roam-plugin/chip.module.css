@@ -80,6 +80,11 @@
 	color: var(--semantic-color-text-primary);
 	font-weight: 550;
 }
+
+/* The mode's colour on its row, pressed or not (the pressed row's own text colour would win otherwise). */
+.panel button:is(.lite, .full, .ultra) b {
+	color: var(--mode);
+}
 .panel > button {
 	display: flex;
 	text-align: left;
