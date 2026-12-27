@@ -59,27 +59,11 @@
 	--mode: var(--primitive-color-coral-red-400);
 }
 
-.chip.lite,
-.chip.full,
-.chip.ultra {
-	color: var(--mode);
-}
-
-.chip.lite span,
-.chip.full span,
-.chip.ultra span {
-	color: inherit;
-}
-
 .panel button.lite b,
 .panel button.full b,
 .panel button.ultra b {
 	color: var(--mode);
 }
-.panel:focus {
-	outline: none;
-}
-
 .panel {
 	padding: 10px;
 	width: 100%;

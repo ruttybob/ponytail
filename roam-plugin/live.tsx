@@ -61,10 +61,12 @@ const descriptions = {
 const label = (v: string) => v.charAt(0).toUpperCase() + v.slice(1);
 function Picker({ data, busy, change }: { data: Status; busy: boolean; change: (cmd: Command) => void }) {
 	const [confirming, confirm] = useState(false);
-	// The panel takes the focus on open: the row under it stays the chosen one, not the first button's focus ring.
-	const panelRef = useRef<HTMLDivElement>(null);
+	// The chosen row takes the focus once the popover has put it on its first button (Base UI's own open, after the
+	// commit): the ring then sits on the chosen one, and Tab goes on from there.
+	const chosen = useRef<HTMLButtonElement>(null);
 	useEffect(() => {
-		panelRef.current?.focus({ preventScroll: true });
+		const first = chosen.current?.parentElement?.querySelector<HTMLElement>("[data-first]");
+		if (first && document.activeElement === first) chosen.current?.focus({ preventScroll: true });
 	}, []);
 	const available = data.updates.startsWith("Update available");
 	return (
@@ -74,7 +76,7 @@ function Picker({ data, busy, change }: { data: Status; busy: boolean; change: (
 			trigger={
 				<button
 					type="button"
-					className={`${s.chip} ${s[data.mode] ?? ""}`}
+					className={s.chip}
 					title={`Ponytail: ${label(data.mode)}`}
 					aria-label={`Ponytail: ${label(data.mode)}${available ? " · Update available" : ""}`}
 				>
@@ -87,13 +89,15 @@ function Picker({ data, busy, change }: { data: Status; busy: boolean; change: (
 			}
 		>
 			{(close) => (
-				<div className={s.panel} ref={panelRef} tabIndex={-1}>
+				<div className={s.panel}>
 					<strong>This session</strong>
 					{modes.map((value) => (
 						<button
 							type="button"
 							key={value}
 							className={s[value]}
+							data-first={value === "off" ? "" : undefined}
+							ref={data.mode === value ? chosen : undefined}
 							aria-pressed={data.mode === value}
 							disabled={busy}
 							onClick={() => {
