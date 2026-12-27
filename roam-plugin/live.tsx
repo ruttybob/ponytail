@@ -61,15 +61,16 @@ const descriptions = {
 const label = (v: string) => v.charAt(0).toUpperCase() + v.slice(1);
 function Picker({ data, busy, change }: { data: Status; busy: boolean; change: (cmd: Command) => void }) {
 	const [confirming, confirm] = useState(false);
-	// Base UI focuses the first button after the commit; a frame later the focus moves to the chosen row, so the ring
+	// Base UI focuses the first button once the popover is open; the chosen row takes the focus instead, so the ring
 	// sits on the chosen one and Tab goes on from there.
 	const chosen = useRef<HTMLButtonElement>(null);
 	useEffect(() => {
-		const frame = requestAnimationFrame(() => {
+		const move = (event: FocusEvent) => {
 			const first = chosen.current?.parentElement?.querySelector<HTMLElement>("[data-first]");
-			if (first && document.activeElement === first) chosen.current?.focus({ preventScroll: true });
-		});
-		return () => cancelAnimationFrame(frame);
+			if (event.target === first) chosen.current?.focus({ preventScroll: true });
+		};
+		document.addEventListener("focusin", move, true);
+		return () => document.removeEventListener("focusin", move, true);
 	}, []);
 	const available = data.updates.startsWith("Update available");
 	return (
