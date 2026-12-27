@@ -23,7 +23,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // The shared instruction builder is CommonJS; bridge to it from this ES module.
 const require = createRequire(import.meta.url);
 const { getPonytailInstructions } = require('../../hooks/ponytail-instructions');
-const { getDefaultMode, normalizePersistedMode } = require('../../hooks/ponytail-config');
+const { getDefaultMode, normalizeMode, readModeFlag, writeDefaultMode, writeModeFlag } = require('../../hooks/ponytail-config');
 const { parseCommandFile, parseSkillFile } = require('./ponytail-frontmatter.cjs');
 
 // OpenCode has no flag-file convention of its own; keep mode beside its config.
@@ -35,16 +35,8 @@ const statePath = path.join(
 );
 
 function readMode() {
-  try {
-    return normalizePersistedMode(fs.readFileSync(statePath, 'utf8').trim()) || getDefaultMode();
-  } catch (e) {
-    return getDefaultMode();
-  }
-}
-
-function writeMode(mode) {
-  fs.mkdirSync(path.dirname(statePath), { recursive: true });
-  fs.writeFileSync(statePath, mode);
+  // OpenCode only accepts runtime levels, including when reading older flags.
+  return normalizeMode(readModeFlag(statePath)) || getDefaultMode();
 }
 
 // `off` is persisted like any mode; the injection reads it and stays silent.
@@ -53,11 +45,18 @@ function writeMode(mode) {
 // synchronous store if same-turn switching ever matters.
 function persistMode(args) {
   const wanted = String(args == null ? '' : args).trim();
+  // `/ponytail default <level>` saves the default for new sessions, like the Claude hook.
+  const [first, second] = wanted.toLowerCase().split(/\s+/);
+  if (first === 'default') {
+    const saved = writeDefaultMode(second);
+    if (saved) console.log('ponytail default ' + saved);
+    return;
+  }
   // Bare /ponytail switches ponytail on, or keeps the level when it already is (#639).
   if (!wanted && readMode() !== 'off') return;
-  const mode = wanted ? normalizePersistedMode(wanted) : (getDefaultMode() === 'off' ? 'full' : getDefaultMode());
+  const mode = wanted ? normalizeMode(wanted) : (getDefaultMode() === 'off' ? 'full' : getDefaultMode());
   if (!mode) return;
-  writeMode(mode);
+  writeModeFlag(statePath, mode);
   console.log('ponytail ' + mode);
 }
 
@@ -101,6 +100,14 @@ function readSkills() {
   }
 }
 
+// Templates without $ARGUMENTS would drop what the user typed after the
+// command (/ponytail-review feature/login), so append it instead.
+function withArguments(template, input) {
+  const text = String(input == null ? '' : input);
+  if (template.includes('$ARGUMENTS')) return template.replaceAll('$ARGUMENTS', text);
+  return text.trim() ? template + '\n\n' + text.trim() : template;
+}
+
 export default {
   id: 'ponytail',
 
@@ -119,10 +126,14 @@ export default {
           description: command.description,
           execute: async ({ sessionID, prompt, delivery }) => {
             if (command.name === 'ponytail') persistMode(prompt.text);
+            const withoutMentions = (items) => items?.map(({ mention, ...item }) => item);
             await ctx.session.prompt({
               ...prompt,
               sessionID,
-              text: command.template.replaceAll('$ARGUMENTS', prompt.text || ''),
+              text: withArguments(command.template, prompt.text),
+              files: withoutMentions(prompt.files),
+              agents: withoutMentions(prompt.agents),
+              skills: withoutMentions(prompt.skills),
               delivery,
             });
           },
@@ -132,11 +143,15 @@ export default {
 
     // Append the ruleset to the system prompt every turn. V2 hands over owned
     // system parts, so push one instead of rewriting the tail of another.
-    await ctx.session.hook('context', (event) => {
+    // Summary compaction runs its own hook with the same event shape; without
+    // it the compaction request misses the ruleset and the provider prompt cache.
+    const addRuleset = (event) => {
       const mode = readMode();
       if (mode === 'off') return;
       event.system.push({ type: 'text', text: getPonytailInstructions(mode) });
-    });
+    };
+    await ctx.session.hook('context', addRuleset);
+    await ctx.session.hook('compaction', addRuleset);
   },
 
   // OpenCode V1: same three behaviors, as hooks on the V1 hook names.
