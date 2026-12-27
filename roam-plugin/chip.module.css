@@ -38,6 +38,11 @@
 		height: 18px;
 	}
 }
+.chip b {
+	font-weight: inherit;
+	color: var(--mode, inherit);
+}
+
 .chip:hover,
 .panel button:hover,
 .panel button[aria-pressed="true"] {
@@ -59,11 +64,6 @@
 	--mode: var(--primitive-color-coral-red-400);
 }
 
-.panel button.lite b,
-.panel button.full b,
-.panel button.ultra b {
-	color: var(--mode);
-}
 .panel {
 	padding: 10px;
 	width: 100%;

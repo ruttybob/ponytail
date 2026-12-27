@@ -86,7 +86,7 @@ function Picker({ data, busy, change }: { data: Status; busy: boolean; change: (
 				>
 					<SettingsIcon />
 					<span>
-						Ponytail: {label(data.mode)}
+						Ponytail: <b className={s[data.mode]}>{label(data.mode)}</b>
 						{available ? " · Update available" : ""}
 					</span>
 				</button>
